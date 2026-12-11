@@ -25,15 +25,6 @@ export function CheckIcon({ size = 18, label }: P) {
   );
 }
 
-export function BulbIcon({ size = 20 }: P) {
-  return (
-    <svg viewBox="0 0 24 24" {...svgProps(size)} {...stroke} strokeWidth={2}>
-      <path d="M9 18h6M10 21h4" />
-      <path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z" />
-    </svg>
-  );
-}
-
 export function BoxIcon({ size = 26 }: P) {
   return (
     <svg viewBox="0 0 24 24" {...svgProps(size)} {...stroke}>

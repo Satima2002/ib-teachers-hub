@@ -1,37 +1,33 @@
 import Link from 'next/link';
-import { publicUrl } from '@/lib/supabase';
 import { fmtDateTime } from '@/lib/format';
-import { contentChips, initials, typeLabel, type PostCardData, type PostStats } from '@/lib/types';
+import { contentChips, typeLabel, type PostCardData, type PostStats } from '@/lib/types';
 import { EyeIcon } from './Icons';
 
+function typeText(post: PostCardData): string {
+  if (post.type !== 'event' || !post.event_date) return typeLabel(post.type);
+  const past = new Date(post.event_date).getTime() < Date.now();
+  return `${typeLabel(post.type)} · ${past ? 'прошло' : 'скоро'} · ${fmtDateTime(post.event_date)}`;
+}
+
 export function TypeLine({ post }: { post: PostCardData }) {
-  const isEvent = post.type === 'event' && post.event_date;
-  const past = isEvent && new Date(post.event_date!).getTime() < Date.now();
   return (
-    <div className="type-line">
-      {typeLabel(post.type)}
-      {isEvent ? ` · ${past ? 'прошло' : 'скоро'} · ${fmtDateTime(post.event_date)}` : ''}
+    <div className="type-line" data-type={post.type}>
+      {typeText(post)}
     </div>
   );
 }
 
-export function PostCard({ post, stats }: { post: PostCardData; stats?: PostStats }) {
-  const cover = publicUrl(post.cover_path);
+type CardProps = { post: PostCardData; stats?: PostStats; index: number; span: number };
+
+export function PostCard({ post, stats, index, span }: CardProps) {
   const href = `/p/${post.slug}`;
   return (
-    <article className="card">
-      <Link href={href} className="card-cover" tabIndex={-1} aria-hidden="true">
-        {cover ? (
-          <img src={cover} alt="" loading="lazy" />
-        ) : (
-          <span className="ph">
-            <span className="logo-mark" style={{ width: 22, height: 22, boxShadow: '9px 9px 0 var(--saffron)' }} />
-            {typeLabel(post.type)}
-          </span>
-        )}
-      </Link>
+    <article className="card" data-type={post.type} data-span={span}>
+      <div className="strip">
+        <span>{typeText(post)}</span>
+        <span>{String(index + 1).padStart(2, '0')}</span>
+      </div>
       <div className="card-body">
-        <TypeLine post={post} />
         <h2>
           <Link href={href}>{post.title}</Link>
         </h2>
@@ -41,23 +37,16 @@ export function PostCard({ post, stats }: { post: PostCardData; stats?: PostStat
             <span key={c}>{c}</span>
           ))}
         </div>
+      </div>
+      <div className="card-foot">
         <div className="byline">
-          {post.author && (
-            <>
-              <span className="avatar" aria-hidden="true">
-                {initials(post.author.name)}
-              </span>
-              <span style={{ fontWeight: 600 }}>{post.author.name}</span>
-            </>
-          )}
+          {post.author && <span>{post.author.name}</span>}
           <span className="views" title="Просмотры">
             <EyeIcon label="Просмотры" />
             {stats?.visitors ?? 0}
           </span>
+          <span aria-hidden="true">Открыть →</span>
         </div>
-        <Link href={href} className="btn dark">
-          Открыть материал →
-        </Link>
       </div>
     </article>
   );

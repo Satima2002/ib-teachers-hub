@@ -5,7 +5,7 @@ import { SiteHeader } from '@/components/SiteHeader';
 export default function NotFound() {
   return (
     <>
-      <SiteHeader active={null} />
+      <SiteHeader />
       <div className="page" style={{ display: 'block', maxWidth: 720 }}>
         <div className="empty">
           <span className="ic">

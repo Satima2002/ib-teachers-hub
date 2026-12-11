@@ -1,5 +1,5 @@
 import { db } from './supabase';
-import type { Asset, PostCardData, PostFull, PostStats, PostType, Tag } from './types';
+import type { Asset, PostCardData, PostFull, PostStats, Tag } from './types';
 
 const CARD_FIELDS =
   'id, slug, type, title, excerpt, cover_path, published_at, event_date, author:profiles(name), post_tags(tags(slug, name)), kinds:assets(kind)';
@@ -27,20 +27,8 @@ function toCard(r: Row): PostCardData {
   };
 }
 
-/** Темы с числом материалов — по списку публичных постов */
-export function topicCounts(posts: PostCardData[]): (Tag & { count: number })[] {
-  const map = new Map<string, Tag & { count: number }>();
-  for (const p of posts)
-    for (const t of p.tags) {
-      const cur = map.get(t.slug) ?? { ...t, count: 0 };
-      cur.count += 1;
-      map.set(t.slug, cur);
-    }
-  return [...map.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ru'));
-}
-
 /** Лента: только публичные опубликованные посты (не «по ссылке») */
-export async function getFeed(opts: { type?: PostType; ids?: string[] } = {}): Promise<PostCardData[]> {
+export async function getFeed(opts: { ids?: string[] } = {}): Promise<PostCardData[]> {
   let q = db()
     .from('posts')
     .select(CARD_FIELDS)
@@ -48,7 +36,6 @@ export async function getFeed(opts: { type?: PostType; ids?: string[] } = {}): P
     .eq('visibility', 'public')
     .order('published_at', { ascending: false })
     .limit(50);
-  if (opts.type) q = q.eq('type', opts.type);
   if (opts.ids) q = q.in('id', opts.ids.length ? opts.ids : ['00000000-0000-0000-0000-000000000000']);
   const { data, error } = await q;
   if (error) throw new Error(error.message);

@@ -9,7 +9,7 @@ import { PdfSlides } from '@/components/PdfSlides';
 import { Reflection } from '@/components/Reflection';
 import { SharePanel } from '@/components/SharePanel';
 import { TypeLine } from '@/components/PostCard';
-import { SiteHeader, type NavKey } from '@/components/SiteHeader';
+import { SiteHeader } from '@/components/SiteHeader';
 import { TrainerEmbed } from '@/components/TrainerEmbed';
 import { ViewTracker } from '@/components/ViewTracker';
 import { readingMinutes, splitContent, tableOfContents } from '@/lib/content';
@@ -23,7 +23,7 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://ib-teachers-hub.v
 
 async function qrSvg(url: string): Promise<string | null> {
   try {
-    return await QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#0C2A25', light: '#FFFFFF' } });
+    return await QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#FFFFFF' } });
   } catch {
     return null;
   }
@@ -65,11 +65,10 @@ export default async function PostPage({ params }: Props) {
   const s = stats[post.id];
   const postUrl = `${SITE_URL}/p/${post.slug}`;
   const qr = await qrSvg(postUrl);
-  const navKey: NavKey | null = post.type === 'event' ? null : post.type;
 
   return (
     <>
-      <SiteHeader active={navKey} />
+      <SiteHeader />
       <ViewTracker postId={post.id} />
       <div className="page" style={{ gap: 40 }}>
         <article className="post">
@@ -180,7 +179,7 @@ function AssetBlock({ post, asset, pptx }: { post: PostFull; asset: Asset; pptx?
   }
   if (asset.kind === 'image') {
     const src = asset.url ?? publicUrl(asset.storage_path);
-    return src ? <img src={src} alt={asset.title} style={{ borderRadius: 14, margin: '16px 0' }} /> : null;
+    return src ? <img src={src} alt={asset.title} style={{ border: '2px solid #000', margin: '16px 0' }} /> : null;
   }
   return <FileList files={[asset]} title={asset.title} />;
 }

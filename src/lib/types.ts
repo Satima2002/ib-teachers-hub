@@ -1,10 +1,13 @@
-export type PostType = 'seminar' | 'article' | 'trainer' | 'event';
+export type PostType = 'seminar' | 'article' | 'trainer' | 'club' | 'exam' | 'event';
 
-export const POST_TYPES: { value: PostType; label: string; plural: string }[] = [
-  { value: 'seminar', label: 'Семинар', plural: 'Семинары' },
-  { value: 'article', label: 'Статья', plural: 'Статьи' },
-  { value: 'trainer', label: 'Тренажёр', plural: 'Тренажёры' },
-  { value: 'event', label: 'Событие', plural: 'События' },
+// Значения (value) лежат в базе и не меняются; подписи для читателей.
+export const POST_TYPES: { value: PostType; label: string }[] = [
+  { value: 'seminar', label: 'Брифинг' },
+  { value: 'article', label: 'Протокол' },
+  { value: 'trainer', label: 'Эксперимент' },
+  { value: 'club', label: 'Отряд' },
+  { value: 'exam', label: 'Босс-уровень' },
+  { value: 'event', label: 'Событие' },
 ];
 
 export function typeLabel(t: PostType): string {

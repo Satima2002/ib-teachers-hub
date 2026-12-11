@@ -26,7 +26,7 @@ export default async function PlayPage({ params }: Props) {
 
   return (
     <>
-      <SiteHeader active={null} />
+      <SiteHeader />
       <ViewTracker postId={post.id} />
       <main style={{ maxWidth: 1100, margin: '0 auto', padding: '12px 16px 24px' }}>
         <Link href={`/p/${post.slug}`} className="back">
