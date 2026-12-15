@@ -175,3 +175,6 @@ a.tbtn{text-decoration:none;display:inline-block}
 table.res{border-collapse:collapse;width:100%;margin-top:10px;font-size:15px}
 table.res th,table.res td{border:1px solid var(--line);padding:6px 8px;text-align:left}
 table.res th{background:var(--surface-2)}
+select.tbtn{appearance:auto;max-width:210px}
+select.tbtn option{color:#18212e;background:#fff}
+.lv .num{font-size:inherit}

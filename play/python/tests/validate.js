@@ -4,7 +4,7 @@
 var cp = require("child_process"), path = require("path");
 var core = require("../core.js");
 global.registerCourse = function(c){ (global.COURSES = global.COURSES || []).push(c); };
-var files = ["basics","conditions","loops","game"];
+var files = ["basics","conditions","loops","random_lists","game"];
 files.forEach(function(f){ require(path.join("..","courses",f+".js")); });
 
 /* python3 вместо Skulpt; input() берёт значения из списка */
@@ -24,7 +24,7 @@ var bad = 0, total = 0, ids = {};
     if (st.type === "parsons"){
       var sol = st.lines.map(function(_, i){ return i; });
       var a = core.checkOrder(st, sol).ok, b = core.checkOrder(st, st.order).ok;
-      var r = await py(core.assemble(st, sol), ["Арман","Тулпар","1","1"]);
+      var r = await py(core.assemble(st, sol), ["4","4","4","4"]);
       ok = a && !b && r.ok; info = "parsons";
     } else if (st.type === "quiz"){
       var q = await py(st.starter, ["Айдана","2"]);

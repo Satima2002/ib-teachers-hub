@@ -21,7 +21,9 @@ var ACH = [
   {id:"own", icon:"✍️", name:"Свой код", desc:"Написал свою программу"},
   {id:"cond", icon:"🔀", name:"Развилка", desc:"Написал свой if"},
   {id:"loop", icon:"🔁", name:"Повторяльщик", desc:"Написал цикл"},
-  {id:"game", icon:"🎮", name:"Геймдизайнер", desc:"Собрал свою игру"}
+  {id:"game", icon:"🎮", name:"Геймдизайнер", desc:"Собрал свою игру"},
+  {id:"hard", icon:"⚡", name:"Вызов принят", desc:"Прошёл сложный уровень"},
+  {id:"boss", icon:"🐉", name:"Победитель монстра", desc:"Написал свой бой с монстром"}
 ];
 
 /* ---------- Подсистема ---------- */
@@ -128,6 +130,8 @@ function checkAch(extra){
   if (doneId("6-5") || doneId("8-5")) unlock("cond", fresh);
   if (doneId("11-5") || doneId("12-3")) unlock("loop", fresh);
   if (doneId("13-4")) unlock("game", fresh);
+  if (doneId("21-4") || doneId("22-4")) unlock("boss", fresh);
+  if (countKeys("hard:") >= 1) unlock("hard", fresh);
   renderAch();
   if (fresh.length){
     var names = fresh.map(function(a){ return a.icon + " " + a.name; }).join(", ");
@@ -400,7 +404,7 @@ function loadStep(a, b, fromNav){
   fails[st.id] = 0; hints[st.id] = 0;
   $("left").style.setProperty("--c", "var(--" + L.c + ")");
   $("left").style.setProperty("--c-soft", "var(--" + L.c + "-soft)");
-  $("lvlTitle").textContent = (L.id === "0" ? L.title : "Уровень " + L.id + ": " + L.title);
+  $("lvlTitle").textContent = (L.id === "0" ? L.title : (L.hard ? "⚡ Сложный уровень " : "Уровень ") + L.id + ": " + L.title);
   $("lvlStory").textContent = L.story;
   $("stepTitle").textContent = "Шаг " + (si+1) + " из " + L.steps.length + ". " + st.title;
   $("stepSkill").textContent = "Учимся: " + st.skill;
@@ -425,6 +429,7 @@ function loadStep(a, b, fromNav){
   $("solBox").hidden = true;
   setFeedback("", "");
   $("btnNext").hidden = true;
+  $("btnSkip").hidden = false;
   $("btnPrev").disabled = (li === 0 && si === 0);
   if (si === 0 && L.hello) say("wave", L.hello);
   else say("read", START[st.type]);
@@ -448,6 +453,7 @@ function answerQuiz(i, btn){
 }
 function afterDone(){
   var nb = $("btnNext");
+  $("btnSkip").hidden = true;
   var L = LEVELS[li];
   if (si + 1 < L.steps.length){ nb.textContent = "Дальше →"; nb.hidden = false; }
   else if (li + 1 < LEVELS.length){ nb.textContent = "К уровню " + LEVELS[li+1].id + " →"; nb.hidden = false; }
@@ -469,6 +475,7 @@ function finishStep(st, wasDone, clean){
   if (st.own) LS.set("own:"+st.id, "1");
   var lvlNow = levelDone(L);
   if (lvlNow && L.id !== "0") LS.set("lvl:"+L.id, "1");
+  if (lvlNow && L.hard) LS.set("hard:"+L.id, "1");
   if (!wasDone) report(st);
   if (clean && !wasDone && st.type !== "quiz" && st.type !== "run") LS.set("clean:"+st.id, "1");
   var fresh = checkAch();
@@ -545,7 +552,7 @@ function renderNav(){
     b.style.setProperty("--c", "var(--" + L.c + ")");
     var doneN = L.steps.filter(isDone).length;
     b.innerHTML = '<span class="num"></span><span class="lbl"><b></b><small></small></span>';
-    b.querySelector(".num").textContent = levelDone(L) ? "✓" : (L.id === "0" ? "★" : L.id);
+    b.querySelector(".num").textContent = levelDone(L) ? "✓" : (L.hard ? "⚡" : (L.id === "0" ? "★" : L.id));
     b.querySelector("b").textContent = L.title;
     b.querySelector("small").textContent = L.sub + " · " + doneN + "/" + L.steps.length;
     if (a === li) b.setAttribute("aria-current", "step");
@@ -584,11 +591,18 @@ $("btnPrev").addEventListener("click", function(){
   if (si > 0) loadStep(li, si-1);
   else if (li > 0) loadStep(li-1, LEVELS[li-1].steps.length-1);
 });
-$("btnNext").addEventListener("click", function(){
+function goNext(){
   if (si + 1 < LEVELS[li].steps.length) loadStep(li, si+1);
   else if (li + 1 < LEVELS.length) loadStep(li+1, 0);
   else { location.href = COURSE.next ? "trainer.html?c=" + encodeURIComponent(COURSE.next.id) : "./"; return; }
   window.scrollTo({top:0});
+}
+$("btnNext").addEventListener("click", goNext);
+$("btnSkip").addEventListener("click", function(){
+  var st = stepOf(li, si);
+  if (current) stopRun();
+  goNext();
+  toast("Шаг пропущен. Вернуться к нему можно через точки сверху.");
 });
 var resetTimer = null;
 btnReset.addEventListener("click", function(){
@@ -621,6 +635,16 @@ $("btnShare").addEventListener("click", function(){
   toast(sharing() ? "Теперь результаты шагов отправляются учителю." : "Отправка результатов выключена.");
 });
 renderShare();
+(function(){
+  var sel = $("modSel");
+  (window.COURSE_INDEX || []).forEach(function(c){
+    var o = document.createElement("option");
+    o.value = c.id; o.textContent = c.icon + " " + c.title;
+    if (c.id === COURSE.id) o.selected = true;
+    sel.appendChild(o);
+  });
+  sel.addEventListener("change", function(){ location.href = "trainer.html?c=" + encodeURIComponent(sel.value); });
+})();
 if (window.ResizeObserver) new ResizeObserver(postHeight).observe(document.body);
 renderAch();
 var pos = (LS.get("pos:"+COURSE.id) || (COURSE.start + ":0")).split(":");
